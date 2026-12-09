@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPL VAS — Step by Step User Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Same design as the REPL TMS user guide (uitms/public/user_manual/help.html). */
+  :root{
+    --blue:#3482AE;        /* header / primary */
+    --teal:#2492AA;        /* sidebar */
+    --amber:#FFB64D;       /* pending */
+    --green:#2ed8b6;       /* approved / success */
+    --sky:#5aa7ff;
+    --red:#e05260;
+    --ink:#243746;
+    --muted:#6b7c8a;
+    --line:#dfe7ee;
+    --bg:#f4f6f9;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:16px}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Exo,Arial,Helvetica,sans-serif;font-size:14px;line-height:1.65;
+  }
+  a{color:var(--blue)}
+
+  /* ---------- masthead ---------- */
+  .header{background:linear-gradient(135deg,#3482AE,#2c6e8a);color:#fff;
+          padding:35px 20px;text-align:center}
+  .header h1{margin:0;font-size:26px;font-weight:700}
+  .header p{margin:5px 0 0;font-size:14px;opacity:.85}
+
+  /* ---------- quick jump links ---------- */
+  .quick-links{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0;justify-content:center}
+  .quick-link{background:#fff;border:2px solid var(--blue);border-radius:8px;
+              padding:10px 18px;color:var(--blue);text-decoration:none;
+              font-weight:600;font-size:13px;transition:.2s}
+  .quick-link:hover{background:var(--blue);color:#fff}
+
+  main{max-width:900px;margin:0 auto;padding:20px 16px 70px}
+
+  /* ---------- guide card ---------- */
+  .guide{background:var(--card);border-radius:10px;margin:25px 0;
+         box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden}
+  .guide-header{padding:16px 24px;color:#fff;display:flex;align-items:center;gap:12px}
+  .guide-header .num{background:rgba(255,255,255,.25);width:36px;height:36px;
+                     border-radius:50%;display:flex;align-items:center;justify-content:center;
+                     font-weight:700;font-size:16px;flex-shrink:0}
+  .guide-header h2{margin:0;font-size:18px;font-weight:600;line-height:1.35}
+  .guide-body{padding:20px 24px}
+
+  .bg-blue{background:#3482AE}
+  .bg-orange{background:#f6b26b}
+  .bg-green{background:#42BA96}
+  .bg-red{background:#e06666}
+  .bg-grey{background:#6b878a}
+  .bg-purple{background:#6A5ACD}
+  .bg-teal{background:#1abc9c}
+
+  .lede{margin:0 0 18px;color:var(--muted);font-size:13px}
+  h3{font-size:14px;font-weight:700;margin:22px 0 8px;color:var(--ink)}
+  h3:first-of-type{margin-top:6px}
+  h4{font-size:13px;font-weight:700;margin:16px 0 6px;color:var(--teal);
+     text-transform:uppercase;letter-spacing:.3px}
+
+  ol,ul{margin:8px 0 8px 20px;padding:0}
+  li{margin:5px 0}
+  code{background:#eef4f8;border:1px solid #d7e5ee;border-radius:3px;
+       padding:1px 5px;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+
+  /* ---------- role chips ---------- */
+  .roles{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 16px}
+  .chip{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+        padding:3px 10px;border-radius:11px;border:1px solid}
+  .chip.user{color:#1f6f8b;border-color:#9ed0e3;background:#e8f5fa}
+  .chip.support{color:#0f7a63;border-color:#8fdcc9;background:#e6f8f3}
+  .chip.hod{color:#8a5a00;border-color:#f3cd8e;background:#fff6e6}
+  .chip.all{color:#4a5b68;border-color:#c9d5de;background:#eef2f6}
+
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;margin:12px 0}
+  table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--blue);color:#fff;font-weight:600;text-transform:uppercase;
+     font-size:11.5px;letter-spacing:.3px}
+  tbody tr:nth-child(even){background:#f7fafc}
+
+  /* ---------- status pills ---------- */
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;
+        border-radius:10px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+  .p-pending{background:#fff3d9;color:#8a5a00}
+  .p-prog{background:#e4efff;color:#1c4f96}
+  .p-closed{background:#e2f8f2;color:#0f7a63}
+  .p-trans{background:#ede4ff;color:#5b3fa8}
+  .p-reopen{background:#e8f5fa;color:#1f6f8b}
+  .p-created{background:#eef2f6;color:#4a5b68}
+  .p-rej{background:#fdecee;color:#a32633}
+
+  /* ---------- callouts ---------- */
+  .note{border-left:4px solid var(--blue);background:#eef6fb;padding:11px 14px;
+        margin:14px 0;border-radius:0 4px 4px 0;font-size:13px}
+  .tip{border-left-color:var(--green);background:#e9f9f4}
+  .warn{border-left-color:var(--amber);background:#fff7e8}
+  .stop{border-left-color:var(--red);background:#fdecee}
+  .note b{display:block;margin-bottom:2px;text-transform:uppercase;font-size:11px;
+          letter-spacing:.5px}
+  .note li b, .note p b{display:inline;text-transform:none;font-size:inherit;letter-spacing:0}
+
+  /* ---------- flow diagram ---------- */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+  .flow .lbl{flex:0 0 100%;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:-4px}
+  .node{background:#fff;border:2px solid var(--blue);color:var(--blue);
+        border-radius:5px;padding:8px 13px;font-size:12px;font-weight:700;
+        text-align:center;text-transform:uppercase;letter-spacing:.3px}
+  .node.amber{border-color:var(--amber);color:#8a5a00;background:#fff8ec}
+  .node.sky{border-color:var(--sky);color:#1c4f96;background:#eff5ff}
+  .node.green{border-color:var(--green);color:#0f7a63;background:#e9f9f4}
+  .node.grey{border-color:#b9c6d1;color:#5b6b78;background:#f4f7fa}
+  .node.skip{border-style:dashed;border-color:#b9c6d1;color:#9aa8b4;background:#f7f9fb;text-decoration:line-through}
+  .node.red{border-color:var(--red);color:#a32633;background:#fdecee}
+  .arrow{color:var(--muted);font-size:17px;font-weight:700}
+  .branch{border-left:3px dashed var(--line);margin:10px 0 10px 14px;padding-left:18px}
+
+  /* ---------- detailed flow chart (standard flowchart symbols) ---------- */
+  .fc-legend{display:flex;flex-wrap:wrap;gap:14px 20px;justify-content:center;
+             margin:4px 0 20px;padding:14px 12px;border:1px dashed var(--line);
+             border-radius:8px;background:#fafcfe}
+  .fc-legend .li{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink)}
+  .fc-legend .sw{width:34px;height:20px;flex:none}
+  .sw.term{border-radius:999px}
+  .sw.io{transform:skewX(-18deg)}
+  .sw.proc{border-radius:3px}
+  .sw.dec{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .sw.ret{border:2px dashed #6b878a;background:#f4f7fa;border-radius:4px;box-sizing:border-box}
+
+  .fc-body{display:flex;flex-direction:column;align-items:center;padding:4px 0 8px}
+
+  /* two lanes: the main spine on the left, branch exits on the right */
+  .fc-row{width:100%;max-width:660px;display:flex;align-items:flex-start}
+  .fc-lane{flex:1 1 50%;min-width:0;display:flex;flex-direction:column;align-items:center}
+
+  .fc-shape{width:100%;max-width:300px;color:#fff;text-align:center}
+  .fc-shape .t{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;line-height:1.35}
+  .fc-shape .d{font-size:11.5px;font-weight:400;line-height:1.45;margin-top:5px;opacity:.94}
+  .fc-shape .sn{display:inline-block;font-size:10px;font-weight:700;opacity:.75;
+                letter-spacing:.6px;margin-bottom:3px}
+  .fc-shape .msg{font-size:11.5px;font-style:italic;line-height:1.45;margin-top:8px;
+                 padding:7px 9px;border-radius:4px;text-align:left;
+                 background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45)}
+
+  .s-term{border-radius:999px;padding:14px 24px}
+  .s-io{padding:13px 26px;transform:skewX(-18deg);border-radius:2px}
+  .s-io > *{transform:skewX(18deg)}
+  .s-proc{border-radius:3px;padding:13px 16px}
+  .s-dec{max-width:330px;padding:38px 40px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  .s-dec .inner{max-width:190px;margin:0 auto}
+
+  .c-start{background:#8ec0dd}
+  .c-end{background:#37c9a8}
+  .c-io{background:#f6b26b}
+  .c-proc{background:#3482AE}
+  .c-dec{background:#6A5ACD}
+  .c-stop{background:#e06666}
+
+  .fc-down{width:2px;height:26px;background:#9db4c4;margin:6px 0 12px;position:relative;flex:none}
+  .fc-down::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+                  border-left:5px solid transparent;border-right:5px solid transparent;
+                  border-top:8px solid #9db4c4}
+  .fc-down.short{height:16px}
+
+  .fc-tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;
+          padding:3px 12px;border-radius:12px;letter-spacing:.2px;line-height:1.5;margin-top:10px}
+  .t-ok{background:#42BA96}
+  .t-no{background:#e06666}
+
+  .fc-return{width:100%;max-width:300px;box-sizing:border-box;border:2px dashed #6b878a;
+             border-radius:6px;background:#f4f7fa;color:#41606b;padding:9px 12px;
+             font-size:11.5px;font-weight:700;line-height:1.45;text-align:center}
+  .fc-return .w{display:block;font-weight:400;opacity:.92;margin-top:3px}
+
+  @media (max-width:640px){
+    .fc-row{flex-direction:column;align-items:center}
+    .fc-lane{width:100%}
+    .s-dec{padding:30px 26px}
+  }
+  @media print{ .fc-body,.fc-legend{break-inside:avoid} }
+
+  /* ---------- step list ---------- */
+  ol.steps{list-style:none;margin:12px 0;counter-reset:s}
+  ol.steps > li{counter-increment:s;position:relative;padding-left:34px;margin:11px 0}
+  ol.steps > li::before{
+    content:counter(s);position:absolute;left:0;top:1px;
+    width:23px;height:23px;border-radius:50%;background:var(--blue);color:#fff;
+    font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  /* ---------- mock UI bits ---------- */
+  .cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+  .mock{flex:1;min-width:150px;border-radius:5px;padding:14px 12px;text-align:center;
+        color:#fff;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .mock .n{display:block;font-size:21px;margin-bottom:2px}
+  .m-amber{background:var(--amber)}.m-sky{background:var(--sky)}
+  .m-green{background:var(--green)}.m-blue{background:var(--blue)}
+  .m-red{background:#e06666}
+
+  .mockform{border:1px solid var(--line);border-radius:6px;background:#fff;
+            padding:14px;margin:12px 0}
+  .mockform .mf-title{font-size:12px;font-weight:700;color:var(--blue);
+                      text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
+  .mf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .mf-f .l{font-size:10.5px;font-weight:700;color:var(--blue);text-transform:uppercase;
+           letter-spacing:.3px;margin-bottom:3px}
+  .mf-f .b{border:1px solid #cfdbe4;border-radius:4px;background:#f7fafc;
+           padding:7px 9px;font-size:11.5px;color:var(--muted)}
+  .mf-wide{grid-column:1/-1}
+  .mf-two{grid-column:span 2}
+  .mf-f .h{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+  .mf-f .h.r{text-align:right}
+  .mockform.mf-cond{border-style:dashed;border-color:#9db4c4;background:#fafcfe}
+  .mf-submit{display:flex;justify-content:center;gap:10px;margin-top:12px;
+             border-top:1px solid var(--line);padding-top:11px}
+  .mf-btn{background:var(--blue);color:#fff;border-radius:4px;padding:7px 26px;
+          font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .mf-btn.grey{background:#8a9aa6}
+  @media (max-width:640px){ .mf-grid{grid-template-columns:1fr} .mf-two{grid-column:auto} }
+
+  .field{margin:9px 0;padding-left:12px;border-left:3px solid var(--line)}
+  .field .fn{font-weight:700;font-size:13px}
+  .req{color:var(--red);font-weight:700}
+  .field .fd{color:var(--muted);font-size:12.5px}
+
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;
+         color:var(--muted);font-size:12px;text-align:center}
+
+  @media print{
+    .quick-links{display:none}
+    .guide{break-inside:avoid;border:1px solid #ccc;box-shadow:none}
+    .header,.guide-header,.mock,.pill,.fc-shape,.fc-tag,.node{
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff}
+  }
+  @media (max-width:640px){
+    .guide-body{padding:18px 15px}
+    .guide-header{padding:14px 16px}
+    .header h1{font-size:20px}
+    .quick-link{padding:8px 14px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>REPL VAS &mdash; Step by Step User Guide</h1>
+  <p>Vendor Addition System | Rucha Engineers Pvt. Ltd.</p>
+</div>
+
+<main>
+
+<!-- Quick Jump Links -->
+<div class="quick-links">
+  <a href="#login" class="quick-link">Login</a>
+  <a href="#detail" class="quick-link">Vendor Request Flow</a>
+  <a href="#approver-flow" class="quick-link">Approver Flow</a>
+  <a href="#dashboard" class="quick-link">User Dashboard</a>
+  <a href="#resubmit" class="quick-link">Re-Submit</a>
+  <a href="#edit" class="quick-link">Edit Approved Vendor</a>
+  <a href="#approver" class="quick-link">Approver Role</a>
+  <a href="#status" class="quick-link">Status Guide</a>
+  <a href="#reports" class="quick-link">Vendor Reports</a>
+  <a href="#admin" class="quick-link">Admin Setting</a>
+  <a href="#tables" class="quick-link">Tables &amp; Exports</a>
+  <a href="#faq" class="quick-link">Help &amp; FAQ</a>
+</div>
+
+
+<!-- ============================================ LOGIN -->
+<div class="guide" id="login">
+  <div class="guide-header bg-blue"><div class="num">1</div><h2>How to Login</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip all">Everyone</span></div>
+
+  <p class="lede">There is one way in — through the REPL Portal. VAS has no separate sign-in of its own.</p>
+
+  <ol class="steps">
+    <li>Open <a href="https://replportal.co.in:8443/portal/index.jsp">https://replportal.co.in:8443/portal/index.jsp</a> in your browser.</li>
+    <li>Enter your own <b>User Name</b> and <b>Password</b>.</li>
+    <li>Type the <b>Captcha</b> shown on the screen, then sign in.</li>
+    <li>From the portal, open <b>Vendor Addition System</b>. You are signed straight in — no second password.</li>
+  </ol>
+
+  <h3>Session time — 30 minutes</h3>
+  <ul>
+    <li>After <b>30 minutes</b> with no activity, <b>"Session Expired"</b> appears. Click <b>Login Again</b>.</li>
+  </ul>
+  <div class="note warn"><b>Submit before you leave the desk</b>A form that has not been submitted is lost when the session expires.</div>
+  </div>
+</div>
+
+<!-- ============================================ DETAILED FLOW -->
+<div class="guide" id="detail">
+  <div class="guide-header bg-purple"><div class="num">&#9670;</div><h2>Detailed Vendor Request Flow</h2></div>
+  <div class="guide-body">
+  <p class="lede">Read it from the top down. Each shape has a fixed meaning — check the key first.</p>
+
+  <div class="fc-legend">
+    <span class="li"><span class="sw term c-start"></span>Terminator &mdash; start / end</span>
+    <span class="li"><span class="sw io c-io"></span>Input &mdash; the user fills a form</span>
+    <span class="li"><span class="sw proc c-proc"></span>Process &mdash; a system or approver action</span>
+    <span class="li"><span class="sw dec c-dec"></span>Decision &mdash; a Yes / No question</span>
+    <span class="li"><span class="sw proc c-stop"></span>Stop &mdash; the request cannot go forward</span>
+    <span class="li"><span class="sw ret"></span>Return &mdash; go back to the step it names</span>
+  </div>
+
+  <div class="fc-body">
+
+    <!-- START -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-term c-start"><div class="t">Start &mdash; Employee Logs in to VAS</div></div>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <!-- 1. INPUT -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-io c-io"><div class="inner">
+          <span class="sn">STEP 1 &middot; INPUT</span>
+          <div class="t">Employee Fills the Vendor Request</div>
+          <div class="d">User Dashboard &rarr; Send Request. Supplier Name, Email, Category, Sub Category, GST, Supplier Type, Remark, and the documents.</div>
+        </div></div>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <!-- 2. DECISION: complete? -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-dec c-dec"><div class="inner">
+          <span class="sn">STEP 2 &middot; DECISION</span>
+          <div class="t">Every required field &amp; document filled?</div>
+        </div></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <div class="fc-row">
+      <div class="fc-lane">
+        <span class="fc-tag t-ok">Yes &mdash; all filled</span>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane">
+        <span class="fc-tag t-no">No &mdash; something is missing</span>
+        <div class="fc-down short"></div>
+        <div class="fc-shape s-proc c-stop">
+          <div class="t">Not Sent &mdash; Missing Items Listed</div>
+          <div class="d">A popup lists every empty field and every missing document, and each one is marked in red on the form.</div>
+          <div class="msg">&ldquo;Please fill all required fields&rdquo; &mdash; e.g. Please Select Copy of PAN Number.</div>
+        </div>
+        <div class="fc-down short"></div>
+        <div class="fc-return">&#8617; Back to Step 1
+          <span class="w">Fill in what is listed and click Submit again.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. PROCESS: find approvers -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-proc c-proc">
+          <span class="sn">STEP 3 &middot; PROCESS</span>
+          <div class="t">System Finds the Approvers</div>
+          <div class="d">Looked up in Login Access: Approver-1, Approver-2 and Approver-3 for this Category + Sub Category at the employee's Plant. A level with nobody set is skipped.</div>
+        </div>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <!-- 4. DECISION: any approver? -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-dec c-dec"><div class="inner">
+          <span class="sn">STEP 4 &middot; DECISION</span>
+          <div class="t">At least one approver set?</div>
+        </div></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <div class="fc-row">
+      <div class="fc-lane">
+        <span class="fc-tag t-ok">Yes &mdash; approver found</span>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane">
+        <span class="fc-tag t-no">No &mdash; nobody is set</span>
+        <div class="fc-down short"></div>
+        <div class="fc-shape s-proc c-stop">
+          <div class="t">Request Not Saved</div>
+          <div class="d">This message appears on screen:</div>
+          <div class="msg">&ldquo;No approver (Approver-1, Approver-2 or Approver-3) has been set &hellip; Please contact the IT team.&rdquo;</div>
+        </div>
+        <div class="fc-down short"></div>
+        <div class="fc-shape s-proc c-proc">
+          <div class="t">Mail the IT Team</div>
+          <div class="d">Give your Plant, the Category and the Sub Category. The admin sets the approvers in Login Access.</div>
+        </div>
+        <div class="fc-down short"></div>
+        <div class="fc-return">&#8617; Back to Step 1
+          <span class="w">Once the approvers are set, send the request again.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. PROCESS: saved -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-proc c-proc">
+          <span class="sn">STEP 5 &middot; PROCESS</span>
+          <div class="t">Request Saved &amp; Submitted</div>
+          <div class="d">A Vendor Addition No. is given. History shows SUBMITTED, and the request waits with the first approver. It is in the employee's Pending Request list.</div>
+        </div>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <!-- 6. DECISION: approver approves? -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-dec c-dec"><div class="inner">
+          <span class="sn">STEP 6 &middot; DECISION</span>
+          <div class="t">Does the approver approve?</div>
+        </div></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <div class="fc-row">
+      <div class="fc-lane">
+        <span class="fc-tag t-ok">Yes &mdash; approved</span>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane">
+        <span class="fc-tag t-no">No &mdash; rejected</span>
+        <div class="fc-down short"></div>
+        <div class="fc-shape s-proc c-stop">
+          <div class="t">Request Rejected</div>
+          <div class="d">The approver's comment is saved in the history. The request moves to the employee's Rejected Request list.</div>
+        </div>
+        <div class="fc-down short"></div>
+        <div class="fc-shape s-io c-io"><div class="inner">
+          <div class="t">Employee Corrects &amp; Re-Submits</div>
+          <div class="d">Opens it from Rejected Request, corrects it, enters the Re-submit Reason and clicks RE-SUBMIT.</div>
+        </div></div>
+        <div class="fc-down short"></div>
+        <div class="fc-return">&#8617; Back to Step 5
+          <span class="w">It starts again at the first approver. History shows RE-SUBMITTED.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. DECISION: last approver? -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-dec c-dec"><div class="inner">
+          <span class="sn">STEP 7 &middot; DECISION</span>
+          <div class="t">Was that the last approver?</div>
+        </div></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <div class="fc-row">
+      <div class="fc-lane">
+        <span class="fc-tag t-ok">Yes &mdash; final approval</span>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane">
+        <span class="fc-tag t-no">No &mdash; more approvers</span>
+        <div class="fc-down short"></div>
+        <div class="fc-shape s-proc c-proc">
+          <div class="t">Moves to the Next Approver</div>
+          <div class="d">Approver-1 &rarr; Approver-2 &rarr; Approver-3, skipping any level with nobody set.</div>
+        </div>
+        <div class="fc-down short"></div>
+        <div class="fc-return">&#8617; Back to Step 6
+          <span class="w">The next approver approves or rejects.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. PROCESS: final approval -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-proc c-proc">
+          <span class="sn">STEP 8 &middot; PROCESS</span>
+          <div class="t">Final Approver Enters the Codes</div>
+          <div class="d">Vendor Code (supplier type VENDOR or BOTH) and / or Customer Code (CUSTOMER CODE or BOTH). The request becomes APPROVED and the vendor is added to the supplier master.</div>
+        </div>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <!-- 9. DECISION: change later? -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-dec c-dec"><div class="inner">
+          <span class="sn">STEP 9 &middot; DECISION</span>
+          <div class="t">Does the vendor need a change later?</div>
+        </div></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+    <div class="fc-row">
+      <div class="fc-lane">
+        <span class="fc-tag t-ok">No &mdash; nothing changes</span>
+        <div class="fc-down"></div>
+      </div>
+      <div class="fc-lane">
+        <span class="fc-tag t-no">Yes &mdash; e.g. new address or turnover</span>
+        <div class="fc-down short"></div>
+        <div class="fc-shape s-io c-io"><div class="inner">
+          <div class="t">Employee Edits the Approved Vendor</div>
+          <div class="d">Approved Vendor List &rarr; open &rarr; Edit &rarr; change &rarr; Edit Reason &rarr; RESUBMIT FOR APPROVAL.</div>
+        </div></div>
+        <div class="fc-down short"></div>
+        <div class="fc-return">&#8617; Back to Step 5
+          <span class="w">It goes through the approvers again. History shows RESUBMIT FOR APPROVAL.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- END -->
+    <div class="fc-row">
+      <div class="fc-lane">
+        <div class="fc-shape s-term c-end"><div class="t">End &mdash; Vendor in Approved Vendor List, Full History Kept</div></div>
+      </div>
+      <div class="fc-lane"></div>
+    </div>
+
+  </div>
+  </div>
+</div>
+
+<!-- ============================================ APPROVER FLOW -->
+<div class="guide" id="approver-flow">
+  <div class="guide-header bg-teal"><div class="num">&#10148;</div><h2>Approver Flow &mdash; Who Approves a Request</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip all">Everyone</span></div>
+
+  <p class="lede">Approvers are not fixed. For every request VAS checks Login Access level by level: Approver-1, then Approver-2, then Approver-3.</p>
+
+  <h3>A level has an approver only when an Active Login Access row has all four</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:40px">#</th><th style="width:260px">Must match</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>The approver <b>role</b></td><td>APPROVER-1 ticked</td></tr>
+      <tr><td>2</td><td>The request's <b>Category</b></td><td>BOP</td></tr>
+      <tr><td>3</td><td>The request's <b>Sub Category</b></td><td>OTHER</td></tr>
+      <tr><td>4</td><td>The <b>Plant of the employee</b> who sent it</td><td>9001</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Examples</h4>
+  <div class="flow">
+    <span class="lbl">A &middot; All three approvers set</span>
+    <div class="node grey">Employee</div><span class="arrow">&rarr;</span>
+    <div class="node">Approver-1</div><span class="arrow">&rarr;</span>
+    <div class="node">Approver-2</div><span class="arrow">&rarr;</span>
+    <div class="node amber">Approver-3 &middot; Final</div><span class="arrow">&rarr;</span>
+    <div class="node green">Approved</div>
+  </div>
+  <div class="flow">
+    <span class="lbl">B &middot; Approver-2 not set</span>
+    <div class="node grey">Employee</div><span class="arrow">&rarr;</span>
+    <div class="node">Approver-1</div><span class="arrow">&rarr;</span>
+    <div class="node skip">Approver-2</div><span class="arrow">&rarr;</span>
+    <div class="node amber">Approver-3 &middot; Final</div><span class="arrow">&rarr;</span>
+    <div class="node green">Approved</div>
+  </div>
+  <div class="flow">
+    <span class="lbl">C &middot; Only Approver-1 set</span>
+    <div class="node grey">Employee</div><span class="arrow">&rarr;</span>
+    <div class="node amber">Approver-1 &middot; Final</div><span class="arrow">&rarr;</span>
+    <div class="node green">Approved</div>
+    <div class="node skip">Approver-2</div>
+    <div class="node skip">Approver-3</div>
+  </div>
+  <div class="flow">
+    <span class="lbl">D &middot; Nobody set</span>
+    <div class="node grey">Employee</div><span class="arrow">&rarr;</span>
+    <div class="node red">Request not sent &mdash; contact the IT team</div>
+  </div>
+
+  <h3>The rules</h3>
+  <ul>
+    <li><b>Not set = skipped.</b> A skipped level is not shown in the Approval History.</li>
+    <li><b>The last approver found is the final approver.</b> Only the final approver enters the Vendor / Customer Code.</li>
+    <li><b>Nobody approves their own request.</b> If the sender is the approver for a level, the request goes to someone else for that level, or the level is skipped.</li>
+    <li><b>An Inactive Login Access row counts as not set.</b></li>
+  </ul>
+  <div class="note"><b>Changing who approves</b>The admin edits Login Access (see <a href="#admin">Admin Setting</a>). A request already waiting with an approver stays with that approver.</div>
+  </div>
+</div>
+
+<!-- ============================================ DASHBOARD -->
+<div class="guide" id="dashboard">
+  <div class="guide-header bg-blue"><div class="num">2</div><h2>User Dashboard &mdash; Sending a Vendor Request</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip user">Employee</span><span class="chip all">Everyone</span></div>
+
+  <h3>The screen</h3>
+  <ul>
+    <li><b>Left sidebar</b> — your menu. Which entries appear depends on your role.</li>
+    <li><b>Top bar</b> — the <b>&#9776;</b> button collapses the sidebar, <b>HELP</b> opens this guide, <b>LOGOUT</b> signs you out.</li>
+    <li><b>Cards</b> — the coloured tiles with counts. <b>Click a card</b> to load that list into the table below it.</li>
+    <li><b>Table</b> — click the <b>Vendor Addition No.</b> in any row to open the request with its full Approval History.</li>
+  </ul>
+
+  <h4>User Dashboard</h4>
+  <div class="cards">
+    <div class="mock m-blue">Send Request</div>
+    <div class="mock m-amber"><span class="n">1</span>Pending Request</div>
+    <div class="mock m-red"><span class="n">0</span>Rejected Request</div>
+    <div class="mock m-green"><span class="n">4</span>Approved Vendor List</div>
+  </div>
+  <p>The three counted cards show <i>your own</i> requests. <b>Send Request</b> is not a count; it is a button.</p>
+
+  <h4>Clicking Send Request</h4>
+  <p>The form opens on the same page. Section <b>1 · Employee Details</b> (Emp Code, Name, Plant, Department, Creation Date) is filled in for you. You fill in sections 2 and 3:</p>
+
+  <div class="mockform">
+    <div class="mf-title">2 . Supplier Details</div>
+    <div class="mf-grid">
+      <div class="mf-f"><div class="l">Supplier Name <span class="req">*</span></div><div class="b">Supplier Name</div><div class="h">up to 255 characters</div></div>
+      <div class="mf-f"><div class="l">Supplier Email <span class="req">*</span></div><div class="b">name@company.com</div><div class="h">a valid email, up to 50 characters</div></div>
+      <div class="mf-f"><div class="l">Category <span class="req">*</span></div><div class="b">Select Category &nbsp;&#9662;</div></div>
+      <div class="mf-f"><div class="l">Sub Category <span class="req">*</span></div><div class="b">Select Sub Category &nbsp;&#9662;</div></div>
+      <div class="mf-f"><div class="l">Vendor Addition Ref. No</div><div class="b">filled in for you</div></div>
+      <div class="mf-f"><div class="l">GST Applicable <span class="req">*</span></div><div class="b">YES / NO &nbsp;&#9662;</div></div>
+      <div class="mf-f"><div class="l">Supplier Type <span class="req">*</span></div><div class="b">VENDOR / CUSTOMER CODE / BOTH &nbsp;&#9662;</div></div>
+      <div class="mf-f"><div class="l">GST R1 <span class="req">*</span></div><div class="b">Month, Year &nbsp;&#9662;</div><div class="h">only when GST = YES</div></div>
+      <div class="mf-f"><div class="l">GST 3B <span class="req">*</span></div><div class="b">Month, Year &nbsp;&#9662;</div><div class="h">only when GST = YES</div></div>
+      <div class="mf-f mf-two"><div class="l">Remark <span class="req">*</span></div><div class="b">Remark</div><div class="h r">0/500</div></div>
+    </div>
+  </div>
+
+  <p>Anything marked <span class="req">*</span> is compulsory. <b>Sub Category</b> only fills once you have picked a <b>Category</b>, so always choose the Category first. Category, Sub Category and your Plant together decide <b>who approves</b> the request (see <a href="#approver-flow">Approver Flow</a>). The Category cannot be changed after the request is sent.</p>
+
+  <h4>3 · Attachment</h4>
+  <p>Which documents are needed depends on <b>GST Applicable</b> and the <b>Category</b>:</p>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Document</th><th style="width:150px">When</th><th style="width:100px">Required</th></tr></thead>
+    <tbody>
+      <tr><td>Company Registration Certificate and MSME if applicable</td><td>Always</td><td>Yes</td></tr>
+      <tr><td>Copy of PAN Number</td><td>Always</td><td>Yes</td></tr>
+      <tr><td>Copy of Aadhaar Number</td><td>Always</td><td>Yes</td></tr>
+      <tr><td>Turnover Declaration Letter</td><td>Always</td><td>Yes</td></tr>
+      <tr><td>Copy of Cancelled Cheque Folio</td><td>Always</td><td>Yes</td></tr>
+      <tr><td>Vendor Registration Form (Excel / CSV)</td><td>Always</td><td>Yes</td></tr>
+      <tr><td>Copy of GST Registration</td><td>GST = YES</td><td>No</td></tr>
+      <tr><td>Filing Details of (GSTR-1 / GSTR-3B)</td><td>GST = YES</td><td>Yes</td></tr>
+      <tr><td>Declaration of Non GST Registration</td><td>GST = NO</td><td>Yes</td></tr>
+      <tr><td>Vendor Audit File 1</td><td>Category BOP</td><td>Yes</td></tr>
+      <tr><td>Vendor Audit File 2</td><td>Category BOP</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note stop"><b>If something is missing</b>Clicking SUBMIT shows <i>"Please fill all required fields"</i> with a list of every empty field and every missing document. Each one is also marked in red on the form. Nothing is sent until the list is empty.</div>
+
+  <p>When it is sent, a confirmation shows your <b>Vendor Addition No.</b> The request appears under <b>PENDING REQUEST</b> and waits with the first approver.</p>
+  </div>
+</div>
+
+<!-- ============================================ RESUBMIT -->
+<div class="guide" id="resubmit">
+  <div class="guide-header bg-red"><div class="num">3</div><h2>How to Re-Submit a Rejected Request</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip user">Employee</span></div>
+
+  <p>When an approver rejects your request, it moves to <b>REJECTED REQUEST</b> with their comment. Correct it and send it again — it keeps the same number and the whole history.</p>
+
+  <ol class="steps">
+    <li>Open <b>USER DASHBOARD</b> &rarr; <b>REJECTED REQUEST</b>.</li>
+    <li>Click the Vendor Addition No. The form opens ready to edit.</li>
+    <li>Read why it was rejected in <b>Approval History</b> (below the attachments).</li>
+    <li>Correct the details. <b>Category cannot be changed.</b> Choose a new file only for the documents you want to replace — the rest are kept.</li>
+    <li>Fill <b>Re-submit Reason</b> and click <b>RE-SUBMIT</b>.</li>
+  </ol>
+
+  <div class="mockform">
+    <div class="mf-title">4 . Re-submit Reason</div>
+    <div class="mf-grid">
+      <div class="mf-f mf-wide">
+        <div class="l">Re-submit Reason <span class="req">*</span></div>
+        <div class="b">What did you correct?</div>
+        <div class="h r">0/500</div>
+      </div>
+    </div>
+    <div class="mf-submit"><span class="mf-btn">Re-Submit</span><span class="mf-btn grey">Cancel</span></div>
+  </div>
+
+  <p>The request goes back to <b>PENDING REQUEST</b> and starts again at the <b>first approver</b>. The history shows <span class="pill p-reopen">Re-Submitted</span> with your reason.</p>
+  </div>
+</div>
+
+<!-- ============================================ EDIT APPROVED -->
+<div class="guide" id="edit">
+  <div class="guide-header bg-orange"><div class="num">4</div><h2>How to Change an Approved Vendor</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip user">Employee</span></div>
+
+  <p>Use this when an approved vendor's details change later — a new name, address, turnover or document. The change goes through the approvers again.</p>
+
+  <ol class="steps">
+    <li>Open <b>USER DASHBOARD</b> &rarr; <b>APPROVED VENDOR LIST</b>.</li>
+    <li>Click the Vendor Addition No. <b>APPROVED VENDOR DETAILS</b> opens with the details, the documents and <b>4 · Approval History</b>.</li>
+    <li>Click <b>Edit</b> below the history. The form becomes editable.</li>
+    <li>Make the change. Replace a document only if it changed.</li>
+    <li>Fill <b>Edit Reason</b> and click <b>RESUBMIT FOR APPROVAL</b>. <b>CANCEL</b> goes back without saving.</li>
+  </ol>
+
+  <div class="mockform">
+    <div class="mf-title">5 . Edit Reason</div>
+    <div class="mf-grid">
+      <div class="mf-f mf-wide">
+        <div class="l">Edit Reason <span class="req">*</span></div>
+        <div class="b">What changed, and why?</div>
+        <div class="h r">0/500</div>
+      </div>
+    </div>
+    <div class="mf-submit"><span class="mf-btn">Resubmit for Approval</span><span class="mf-btn grey">Cancel</span></div>
+  </div>
+
+  <p>The vendor leaves the Approved list and waits under <b>PENDING REQUEST</b> until it is approved again. The history shows <span class="pill p-reopen">Resubmit for Approval</span> with your reason. The final approver sees the old Vendor / Customer Code already filled in.</p>
+
+  <div class="note warn"><b>Only approved vendors</b>The Edit button appears only on an approved vendor. A request that is still pending cannot be edited.</div>
+  </div>
+</div>
+
+<!-- ============================================ APPROVER -->
+<div class="guide" id="approver">
+  <div class="guide-header bg-blue"><div class="num">5</div><h2>For Approvers &mdash; Approve or Reject</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip support">Approver-1</span><span class="chip support">Approver-2</span><span class="chip support">Approver-3</span></div>
+
+  <h3>Your lists</h3>
+  <p>Open your dashboard from the sidebar — <b>Approver-1</b>, <b>Approver-2</b> or <b>Approver-3 Dashboard</b>:</p>
+  <div class="cards">
+    <div class="mock m-amber"><span class="n">3</span>Pending Vendor List</div>
+    <div class="mock m-green"><span class="n">27</span>Approved Vendor List</div>
+    <div class="mock m-red"><span class="n">2</span>Rejected Vendor List</div>
+  </div>
+  <p>These are requests that came to <i>you</i>. Start with <b>Pending Vendor List</b>.</p>
+
+  <h3>Taking action</h3>
+  <ol class="steps">
+    <li>Click the Vendor Addition No. of a pending request.</li>
+    <li>Read the employee and supplier details. Click any document to open it.</li>
+    <li>Check the <b>Approval History</b> — especially on a re-submitted request, to see what was corrected.</li>
+    <li>In the action panel at the bottom, fill in:
+      <div style="margin-top:8px">
+        <div class="field"><div class="fn">Action <span class="req">*</span></div>
+          <div class="fd">Approve or Reject.</div></div>
+        <div class="field"><div class="fn">Comment <span class="req">*</span></div>
+          <div class="fd">Your reason. The employee reads it in the history, so write it for them — especially when rejecting.</div></div>
+        <div class="field"><div class="fn">Vendor Code / Customer Code <span class="req">*</span></div>
+          <div class="fd">Only for the <b>final approver</b>, when approving. Vendor Code for supplier type VENDOR or BOTH; Customer Code for CUSTOMER CODE or BOTH.
+            Both codes accept <b>numbers only</b> (letters, spaces and symbols cannot be typed), and each code can be given to <b>one vendor only</b>. An approved vendor that was edited keeps its own codes.</div></div>
+      </div>
+    </li>
+    <li>Click submit. Confirm with <b>Yes, Approve</b> / <b>Yes, Reject</b>, or <b>Cancel</b>.</li>
+  </ol>
+
+  <p>The extra code boxes appear only for the final approver:</p>
+  <div class="mockform mf-cond">
+    <div class="mf-grid">
+      <div class="mf-f"><div class="l">Vendor Code <span class="req">*</span></div><div class="b">Vendor Code</div></div>
+      <div class="mf-f"><div class="l">Customer Code <span class="req">*</span></div><div class="b">Customer Code</div></div>
+    </div>
+  </div>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:170px">You choose</th><th>What happens to the request</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill p-closed">Approve</span></td><td>It moves to the next approver set in Login Access.</td></tr>
+      <tr><td><span class="pill p-closed">Approve</span> (final)</td><td>It becomes APPROVED, the vendor is added to the supplier master, and it appears in the employee's Approved Vendor List.</td></tr>
+      <tr><td><span class="pill p-rej">Reject</span></td><td>It goes to the employee's Rejected Request list with your comment.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note stop"><b>What blocks a save</b>
+    &bull; <i>"Please Enter Comment."</i> — the comment is empty.<br>
+    &bull; <i>"Please Enter Vendor Code." / "Please Enter Customer Code."</i> — final approval without the code.<br>
+    &bull; <i>"Vendor Code must contain numbers only." / "Customer Code must contain numbers only."</i> — the code has something other than numbers.<br>
+    &bull; <i>"Vendor Code 12345 is already given to ABC Company. Please enter a different Vendor Code."</i> (same for Customer Code) — that code already belongs to another vendor. Enter a different code. If it is the same company, it should be changed through <b>Edit</b> on the Approved Vendor List, not added again.<br>
+    &bull; <i>"This request is not pending with you. It may already have been approved or rejected."</i> — it was already actioned, for example in another tab. Refresh your list.
+  </div>
+  </div>
+</div>
+
+<!-- ============================================ STATUS -->
+<div class="guide" id="status">
+  <div class="guide-header bg-teal"><div class="num">&#9776;</div><h2>Status &mdash; Quick Reference</h2></div>
+  <div class="guide-body">
+  <p class="lede">The labels you see in the STATUS column and in the Approval History.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:200px">Status</th><th>What it means</th><th style="width:150px">Who acts next</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill p-created">Submitted</span></td><td>The employee submitted the request. First line of the history.</td><td>Approver</td></tr>
+      <tr><td><span class="pill p-pending">Pending</span></td><td>Waiting with this approver.</td><td>Approver</td></tr>
+      <tr><td><span class="pill p-closed">Approved</span></td><td>This approver approved. On the request itself: fully approved.</td><td>Next approver / &mdash;</td></tr>
+      <tr><td><span class="pill p-rej">Rejected</span></td><td>This approver rejected. The comment says why.</td><td>Employee</td></tr>
+      <tr><td><span class="pill p-reopen">Re-Submitted</span></td><td>The employee corrected a rejected request and sent it again.</td><td>First approver</td></tr>
+      <tr><td><span class="pill p-reopen">Resubmit for Approval</span></td><td>The employee edited an approved vendor and sent it for approval again.</td><td>First approver</td></tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+</div>
+
+<!-- ============================================ REPORTS -->
+<div class="guide" id="reports">
+  <div class="guide-header bg-purple"><div class="num">6</div><h2>Vendor Reports</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip hod">Report-Viewer</span></div>
+
+  <p>Vendor Reports shows requests from <b>only the Plants, Categories and Sub Categories</b> in your Login Access row.</p>
+
+  <ol class="steps">
+    <li>Open <b>VENDOR REPORTS</b> from the sidebar.</li>
+    <li>Narrow the list with the filters — <b>FROM DATE</b> (GST R1 month), <b>TO DATE</b> (GST 3B month), <b>CATEGORY</b> and <b>STATUS</b>. The list reloads as you change them; <b>RESET</b> clears them.</li>
+    <li>Click a Vendor Addition No. to read the request and its history.</li>
+    <li>Export with <b>EXCEL</b>, <b>PDF</b> or <b>PRINT</b>.</li>
+  </ol>
+
+  <div class="note"><b>Need more plants or categories?</b>Ask the admin to add them to your Login Access row, then sign in again.</div>
+  </div>
+</div>
+
+<!-- ============================================ ADMIN -->
+<div class="guide" id="admin">
+  <div class="guide-header bg-grey"><div class="num">7</div><h2>Admin Setting &mdash; The Six Masters</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip hod">Admin</span></div>
+
+  <p>Open <b>ADMIN SETTING</b> and pick a master from the cards at the top.</p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:200px">Master</th><th>What it controls</th></tr></thead>
+    <tbody>
+      <tr><td><b>Company Master</b></td><td>The companies. Read only.</td></tr>
+      <tr><td><b>Plant Master</b></td><td>The plants of each company. Read only.</td></tr>
+      <tr><td><b>Category Master</b></td><td>The categories employees choose from. Add, edit, Active / Inactive.</td></tr>
+      <tr><td><b>Sub Category Master</b></td><td>The sub categories under each category.</td></tr>
+      <tr><td><b>Role Master</b></td><td>The roles. Built-in roles (ADMIN, EMPLOYEE, APPROVER-1/2/3, REPORT-VIEWER) cannot be renamed.</td></tr>
+      <tr><td><b>Login Access</b></td><td><b>Routing and access.</b> Who has which role, for which Plants, Categories and Sub Categories. This decides who approves and who sees reports.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Before an edit is saved, a popup shows each changed field (old &rarr; new) for you to confirm.</p>
+
+  <h3>Login Access &mdash; the important one</h3>
+  <ol class="steps">
+    <li>Click <b>ADD</b>.</li>
+    <li>Tick the <b>Company</b>, and at least one <b>Plant</b> of each ticked company.</li>
+    <li>Choose the <b>Employee</b>.</li>
+    <li>Tick one or more <b>Roles</b> — e.g. APPROVER-1 and REPORT-VIEWER together.</li>
+    <li>Tick the <b>Categories</b>, and at least one <b>Sub Category</b> of each category that has them.</li>
+    <li>Save.</li>
+  </ol>
+
+  <div class="note stop"><b>A missing approver blocks employees</b>If no approver is set for a Category + Sub Category at a Plant, employees there cannot send a request for it. When you add a new Category or Sub Category, set its approvers at the same time.</div>
+  <div class="note warn"><b>One row per employee, one approver per level</b>To give someone another role, edit their existing row and tick it — choosing an employee who already has a row opens that row. The same approver role cannot go to two people for the same Category, Sub Category and Plant; the message names the other person.</div>
+
+  <h3>Withdrawing somebody</h3>
+  <p>There is no Delete. <b>Edit the row and set it Inactive.</b> Their level is then skipped for new requests. Requests already waiting with them stay with them.</p>
+  <div class="note tip"><b>Changes need a fresh sign-in</b>The employee must sign in again for a new role or scope to take effect.</div>
+  </div>
+</div>
+
+<!-- ============================================ TABLES -->
+<div class="guide" id="tables">
+  <div class="guide-header bg-grey"><div class="num">8</div><h2>Working with Tables and Exports</h2></div>
+  <div class="guide-body">
+  <div class="roles"><span class="chip all">Everyone</span></div>
+
+  <p>Every list in VAS uses the same table, so these controls work the same everywhere.</p>
+
+  <h4>Export buttons (above the table)</h4>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:120px">Button</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>EXCEL</b></td><td>Downloads an .xlsx workbook you can sort and filter.</td></tr>
+      <tr><td><b>PDF</b></td><td>Downloads the list as a PDF.</td></tr>
+      <tr><td><b>PRINT</b></td><td>Opens a clean printable page and your printer dialog.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>The icons on the right</h4>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:150px">Icon</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Search</b> &#128269;</td><td>Type to filter across every column at once.</td></tr>
+      <tr><td><b>Columns</b></td><td>Show or hide columns.</td></tr>
+      <tr><td><b>Density</b></td><td>Comfortable, Standard or Compact row height.</td></tr>
+      <tr><td><b>Full screen</b></td><td>Expands the table to fill the window. Press again to return.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>Sorting and paging</h4>
+  <ul>
+    <li>Click a column heading to sort. Click again to reverse.</li>
+    <li><b>ROWS PER PAGE</b> at the bottom right changes how many rows you see; the arrows move between pages.</li>
+  </ul>
+  </div>
+</div>
+
+<!-- ============================================ FAQ -->
+<div class="guide" id="faq">
+  <div class="guide-header bg-green"><div class="num">?</div><h2>Help &amp; Common Questions</h2></div>
+  <div class="guide-body">
+
+  <h3>"No approver has been set &hellip; Please contact the IT team"</h3>
+  <p>Nobody is set in Login Access for that Category + Sub Category at your Plant. Mail the IT team with all three; once the admin sets an approver, send the request again.</p>
+
+  <h3>"Please fill all required fields"</h3>
+  <p>The popup lists exactly what is missing — fields and documents. Fill in each one and submit again.</p>
+
+  <h3>A menu I need is missing</h3>
+  <p>Ask the admin to tick that role in your Login Access row, then sign in again.</p>
+
+  <h3>I cannot edit my request</h3>
+  <p>A <b>pending</b> request cannot be edited. A <b>rejected</b> one is edited from Rejected Request; an <b>approved</b> one with the Edit button in Approved Vendor List.</p>
+
+  <div class="note"><b>Still stuck?</b>Contact the IT team with your Vendor Addition No. and a screenshot of any error message.</div>
+  </div>
+</div>
+
+</main>
+
+</body>
+</html>
